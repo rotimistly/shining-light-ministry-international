@@ -1,0 +1,3 @@
+# Private Admin Portal
+
+Deploy this directory as a separate Netlify site. In Netlify set the Base directory to `admin-portal`, build command `npm run build`, and add `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` environment variables. Do not publish the service role key. Configure the admin site's own URL in Supabase Authentication → URL Configuration. Sign-in is email/password only; public signup is not included. Only users listed in `public.admin_users` can access protected records. Keep admin access restricted to approved people and enable MFA in Supabase Auth before production.
