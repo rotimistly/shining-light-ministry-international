@@ -112,3 +112,32 @@
  .admin-side{position:sticky;top:0;height:100dvh;overflow:auto}
  .admin-main{padding:34px clamp(24px,4vw,64px)}
 }
+
+
+/* FINAL mobile admin header override */
+@media screen and (max-width: 800px) {
+  html, body { width:100%; max-width:100%; overflow-x:hidden; }
+  .admin-shell { display:flex !important; flex-direction:column !important; width:100% !important; }
+  .admin-side { display:block !important; position:sticky !important; top:0 !important; width:100% !important; height:auto !important; padding:12px 16px !important; z-index:100 !important; }
+  .admin-mobile-head { display:flex !important; width:100% !important; min-height:48px !important; align-items:center !important; justify-content:space-between !important; }
+  .admin-side .mobile-nav-toggle { display:flex !important; align-items:center !important; justify-content:center !important; flex:0 0 44px !important; width:44px !important; height:44px !important; border:1px solid #ffffff70 !important; border-radius:50% !important; background:transparent !important; color:#fff !important; }
+  .admin-side nav { display:none !important; position:absolute !important; top:100% !important; left:0 !important; right:0 !important; width:100% !important; max-height:70dvh !important; overflow-y:auto !important; overflow-x:hidden !important; flex-direction:column !important; gap:3px !important; padding:12px 16px 18px !important; background:#2a2024 !important; box-shadow:0 16px 30px #160b1050 !important; }
+  .admin-side nav.is-open { display:flex !important; }
+  .admin-side nav button { display:flex !important; width:100% !important; min-height:46px !important; flex:0 0 auto !important; white-space:normal !important; text-align:left !important; padding:12px 14px !important; font-size:14px !important; }
+  .admin-side nav .mobile-signout { display:flex !important; border-top:1px solid #ffffff30 !important; margin-top:8px !important; }
+  .admin-side > .signout { display:none !important; }
+  .admin-main { width:100% !important; max-width:780px !important; min-width:0 !important; margin:0 auto !important; padding:22px 16px 40px !important; overflow:visible !important; }
+  .admin-top { display:flex !important; flex-direction:column !important; align-items:stretch !important; gap:12px !important; }
+  .admin-top-actions { display:grid !important; grid-template-columns:1fr 1fr !important; width:100% !important; }
+  .admin-top-actions button { min-height:46px !important; white-space:normal !important; }
+  .admin-card { width:100% !important; min-width:0 !important; padding:18px !important; }
+  .admin-form { display:grid !important; grid-template-columns:minmax(0,1fr) !important; }
+  .admin-form > label, .admin-form .wide { grid-column:1 / -1 !important; min-width:0 !important; }
+  .admin-form input, .admin-form select, .admin-form textarea { width:100% !important; min-width:0 !important; font-size:16px !important; }
+  .admin-card table { display:block !important; max-width:100% !important; overflow-x:auto !important; }
+}
+@media screen and (min-width: 801px) {
+  .admin-mobile-head { display:flex !important; }
+  .mobile-nav-toggle, .mobile-signout { display:none !important; }
+  .admin-shell { display:grid !important; grid-template-columns:260px minmax(0,1fr) !important; }
+}
