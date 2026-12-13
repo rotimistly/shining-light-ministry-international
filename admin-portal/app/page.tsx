@@ -11,7 +11,28 @@ export default function Admin(){const [user,setUser]=useState<any>(null),[author
  useEffect(()=>{if(!user)return;let timer:any;const expire=()=>{clearTimeout(timer);timer=setTimeout(async()=>{await supabase.auth.signOut();setMessage('Your session expired after 30 minutes of inactivity. Please sign in again.');setUser(null)},30*60*1000)};const events=['pointerdown','keydown','touchstart','scroll'];events.forEach(ev=>window.addEventListener(ev,expire,{passive:true}));expire();return()=>{clearTimeout(timer);events.forEach(ev=>window.removeEventListener(ev,expire))}},[user]);
  useEffect(()=>{if(user&&section)load()},[user,section]);
  async function load(){if(!section)return;setBusy(true);let q=supabase.from(section).select('*').order('created_at',{ascending:false}).limit(150);if(section==='church_profile'||section==='live_control')q=supabase.from(section).select('*').limit(1);const {data,error}=await q;setRows(data||[]);if(error)setMessage(error.message);setBusy(false)}
- async function signIn(e:any){e.preventDefault();setBusy(true);const {error}=await supabase.auth.signInWithPassword(login);setMessage(error?.message||'');setBusy(false)}
+ async function signIn(e:any){
+  e.preventDefault();
+  if(busy)return;
+  setBusy(true);
+  setMessage('Connecting securely to the ministry sign-in service…');
+  let timeout:any;
+  try{
+   const result:any=await Promise.race([
+    supabase.auth.signInWithPassword({email:login.email.trim(),password:login.password}),
+    new Promise((_,reject)=>{timeout=setTimeout(()=>reject(new Error('The sign-in service did not respond within 20 seconds. Check your internet connection and the admin portal Supabase environment settings, then try again.')),20000)})
+   ]);
+   if(result.error)throw result.error;
+   if(!result.data?.user)throw new Error('Sign-in did not return an authenticated user. Please try again.');
+   setMessage('Sign-in successful. Verifying administrator access…');
+   setUser(result.data.user);
+  }catch(err:any){
+   setMessage(err?.message||'Unable to sign in. Please try again.');
+  }finally{
+   if(timeout)clearTimeout(timeout);
+   setBusy(false);
+  }
+ }
  async function uploadMedia(file?:File){if(!file)return;setUploading(true);setMessage('Uploading media…');try{const safe=file.name.replace(/[^a-zA-Z0-9._-]/g,'-');const folder=section==='sermons'?'sermons':'gallery';const path=`${folder}/${Date.now()}-${safe}`;const {error}=await supabase.storage.from('church-media').upload(path,file,{upsert:false,contentType:file.type});if(error)throw error;const {data}=supabase.storage.from('church-media').getPublicUrl(path);setDraft((d:any)=>section==='sermons'?({...d,youtube_url:data.publicUrl,sermon_type:'video'}):({...d,media_url:data.publicUrl,media_type:file.type.startsWith('video/')?'video':'image'}));setMessage('Upload complete. Preview it, then tap Save record.');}catch(err:any){setMessage(err.message||'Media upload failed.');}finally{setUploading(false)}}
  async function save(e:any){e.preventDefault();if((section==='gallery'&&!draft.media_url)||(section==='sermons'&&draft.sermon_type!=='text'&&!draft.youtube_url)){setMessage('Please upload a media file or enter its video link before saving.');return;}setBusy(true);let result;if(editId)result=await supabase.from(section).update(draft).eq('id',editId);else result=await supabase.from(section).insert(draft);if(result.error){setMessage('Save failed: '+result.error.message);}else{setMessage('Saved successfully. Your changes are now stored.');setDraft({});setEditId(null);await load();}setBusy(false)}
  async function remove(id:string){if(!confirm('Delete this record permanently?'))return;const {error}=await supabase.from(section).delete().eq('id',id);setMessage(error?.message||'Record deleted.');load()}
